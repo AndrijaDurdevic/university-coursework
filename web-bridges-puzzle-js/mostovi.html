@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Hashiwokakero</title>
+
+  
+  
+  <link rel="stylesheet" href="style.css">
+  <script src="https://rp2.studenti.math.hr/~zbujanov/dz3/puzzle.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js">  </script>
+</head>
+<body>
+  <h1>Mostovi</h1>
+
+<!-- biraj level -->
+<select id="elementDropdown">
+</select>
+<button id="submitBtn" class="normal-button">Zaigraj</button>
+
+<!-- biraj most -->
+  <p>
+    Vrsta mosta:
+</p>
+  <input type="radio" name="symbol" value="=">=
+  <input type="radio" name="symbol" value="||">||
+  <input type="radio" name="symbol" value="-">-
+  <input type="radio" name="symbol" value="|">|
+  <br>
+  <br />
+
+
+  <script>
+    let broj_aktivnih_otoka;
+    let N;
+    let level=1;
+    let tablica;
+    var dropdown = document.getElementById("elementDropdown");
+    for (var i = 0; i < puzzle.length; i++) {
+        var option = document.createElement("option");
+        option.value = i;
+        option.text = puzzle[i].name;
+        dropdown.add(option);
+    }
+
+    var submitBtn = document.getElementById("submitBtn");
+    submitBtn.addEventListener("click", function() {
+        level = dropdown.value;
+        var old_table = document.querySelector("table");
+        if (old_table) {
+            old_table.remove();
+        }
+        init();
+        generateTable();
+    });
+
+    function init() {
+        //inicijalizacija
+        N = puzzle[level].size;
+
+        tablica = [];
+        for (let i = 0; i < N; i++) {
+        tablica[i] = [];
+        for (let j = 0; j < N; j++) {
+            tablica[i][j] = ' ';
+        }
+        }
+        broj_aktivnih_otoka = puzzle[level].island_row.length;
+        for (let i = 0; i < puzzle[level].island_row.length; i++) {
+        let red = puzzle[level].island_row[i] - 1;
+        let stupac = puzzle[level].island_col[i] - 1;
+        let broj = puzzle[level].island_num[i];
+        tablica[red][stupac] = broj;
+        }
+    }
+
+    function generateTable() {
+
+      const table = document.createElement("table");
+      const tblBody = document.createElement("tbody");
+
+      for (let i = 0; i < N; i++) {
+        const row = document.createElement("tr");
+
+        for (let j = 0; j < N; j++) {
+          const cell = document.createElement("td");
+          const button = document.createElement("button");
+          button.dataset.row = i;
+          button.dataset.column = j;
+
+          if (tablica[i][j] != ' ') {
+            button.textContent = tablica[i][j];
+          } else {
+            button.textContent = ' ';
+
+            button.addEventListener("click", function() {
+              const rowIndex = parseInt(button.dataset.row);
+              const columnIndex = parseInt(button.dataset.column);
+              if(tablica[rowIndex][columnIndex] != ' ') return;
+              var ele = document.getElementsByName('symbol');
+              let selected;
+              let postoji = false;
+              for (let k = 0; k < ele.length; k++) {
+                if (ele[k].checked) {
+                  selected = ele[k].value;
+                  postoji = true;
+                  break;
+                }
+              }
+              if (postoji == false) return;
+              postoji = false;
+              if (selected == '-') {
+                for (let k = columnIndex; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=1)postoji = true;
+                    break;
+                    }
+                    else if(tablica[rowIndex][k] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  return;
+                }
+                postoji = false
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=1)postoji = true;
+                        break;
+                    }
+                    else if(tablica[rowIndex][k] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  return;
+                }
+                for (let k = columnIndex; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj - 1;
+                        nextButton.textContent = broj - 1;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = selected;
+                }
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj - 1;
+                        nextButton.textContent = broj - 1;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = selected;
+                }
+              }
+              else if (selected == '=') {
+                for (let k = columnIndex; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=2)postoji = true;
+                        break;
+                    }
+                    else if(tablica[rowIndex][k] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  return;
+                }
+                postoji = false
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=2)postoji = true;
+                        break;
+                    }
+                    else if(tablica[rowIndex][k] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  return;
+                }
+                for (let k = columnIndex; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj - 2;
+                        nextButton.textContent = broj - 2;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = selected;
+                }
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != '-' && tablica[rowIndex][k] != '|' && tablica[rowIndex][k] != '=' && tablica[rowIndex][k] != '||' && tablica[rowIndex][k] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj - 2;
+                        nextButton.textContent = broj - 2;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = selected;
+                }
+              }
+              else if (selected == '||') {
+                for (let k = rowIndex; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=2)postoji = true;
+                        break;
+                    }
+                    else if(tablica[k][columnIndex] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  //ISPISI PORUKU I VRATI SE
+                  return;
+                }
+                postoji = false
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=2)postoji = true;
+                        break;
+                    }
+                    else if(tablica[k][columnIndex] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  //ISPISI PORUKU I VRATI SE
+                  return;
+                }
+                for (let k = rowIndex; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj - 2;
+                        nextButton.textContent = broj - 2;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Čestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = selected;
+                }
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj - 2;
+                        nextButton.textContent = broj - 2;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = selected;
+                }
+              }
+              else if (selected == '|') {
+                for (let k = rowIndex; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=1)postoji = true;
+                        break;
+                    }
+                    else if(tablica[k][columnIndex] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  //ISPISI PORUKU I VRATI SE
+                  return;
+                }
+                postoji = false
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        if(broj>=1)postoji = true;
+                        break;
+                    }
+                    else if(tablica[k][columnIndex] != ' '){
+                        break;
+                    }
+                }
+                if (!postoji) {
+                  //ISPISI PORUKU I VRATI SE
+                  return;
+                }
+                for (let k = rowIndex; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj - 1;
+                        nextButton.textContent = broj - 1;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = selected;
+                }
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != '-' && tablica[k][columnIndex] != '|' && tablica[k][columnIndex] != '=' && tablica[k][columnIndex] != '||' && tablica[k][columnIndex] != ' ')) {
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj - 1;
+                        nextButton.textContent = broj - 1;
+                        if (nextButton.textContent == "0") {
+                            nextButton.style.backgroundColor = "#36e636c0";
+                            broj_aktivnih_otoka--;
+                            if(broj_aktivnih_otoka == 0){
+                                const victoryMessage = document.createElement("p");
+                                victoryMessage.textContent = "Cestitam! Spojili ste sve otoke. :)";
+                                victoryMessage.classList.add("victory-message");
+                                document.body.appendChild(victoryMessage);
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = selected;
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = selected;
+                }
+              }
+            });
+
+            $(button).on( "contextmenu", function() { return false; } );
+            button.addEventListener("contextmenu", function() {
+              const rowIndex = parseInt(button.dataset.row);
+              const columnIndex = parseInt(button.dataset.column);
+              if(tablica[rowIndex][columnIndex] != '-' && tablica[rowIndex][columnIndex] != '|' && tablica[rowIndex][columnIndex] != '=' && tablica[rowIndex][columnIndex] != '||') return;
+              let selected = tablica[rowIndex][columnIndex];
+               if (selected == '-') {
+                for (let k = columnIndex-1; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj + 1;
+                        nextButton.textContent = broj + 1;
+                        if (nextButton.textContent == "1") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = ' ';
+                }
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj + 1;
+                        nextButton.textContent = broj + 1;
+                        if (nextButton.textContent == "1") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = ' ';
+                }
+              }
+              else if (selected == '=') {
+                for (let k = columnIndex-1; k >= 0; k--) {
+                    if ((tablica[rowIndex][k] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj + 2;
+                        nextButton.textContent = broj + 2;
+                        if (nextButton.textContent == "2") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = ' ';
+                }
+                for (let k = columnIndex; k < N; k++) {
+                    if ((tablica[rowIndex][k] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[rowIndex][k] = broj + 2;
+                        nextButton.textContent = broj + 2;
+                        if (nextButton.textContent == "2") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[rowIndex][k] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${rowIndex}"][data-column="${k}"]`);
+                    nextButton.textContent = ' ';
+                }
+              }
+              else if (selected == '||') {
+                for (let k = rowIndex-1; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj + 2;
+                        nextButton.textContent = broj + 2;
+                        if (nextButton.textContent == "2") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message")
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = ' ';
+                }
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj + 2;
+                        nextButton.textContent = broj + 2;
+                        if (nextButton.textContent == "2") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message")
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = ' ';
+                }
+              }
+              else if (selected == '|') {
+                for (let k = rowIndex-1; k >= 0; k--) {
+                    if ((tablica[k][columnIndex] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj + 1;
+                        nextButton.textContent = broj + 1;
+                        if (nextButton.textContent == "1") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = ' ';
+                }
+                for (let k = rowIndex; k < N; k++) {
+                    if ((tablica[k][columnIndex] != selected)){
+                        const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                        let broj = parseInt(nextButton.textContent);
+                        tablica[k][columnIndex] = broj + 1;
+                        nextButton.textContent = broj + 1;
+                        if (nextButton.textContent == "1") {
+                            nextButton.style.backgroundColor = "#f58a4c82";
+                            broj_aktivnih_otoka++;
+                            var oldVictoryMessage = document.querySelector(".victory-message");
+                            if (oldVictoryMessage) {
+                                oldVictoryMessage.remove();
+                            }
+                        }
+                        break;
+                    }
+                    tablica[k][columnIndex] = ' ';
+                    const nextButton = document.querySelector(`button[data-row="${k}"][data-column="${columnIndex}"]`);
+                    nextButton.textContent = ' ';
+                }
+              }
+            });
+          }
+          cell.appendChild(button);
+          row.appendChild(cell);
+        }
+
+        tblBody.appendChild(row);
+      }
+      table.appendChild(tblBody);
+      // Add the table to the document body
+      document.body.appendChild(table);
+      
+      $(document).ready(function() {
+        // Više CSS svojstava odjednom možemo postaviti ovako:
+        $('#txt').css({
+          'width': '192px',
+          'height': '50px',
+          'text-align': 'right'
+        });
+
+        // Svi buttoni imaju istu funkciju koja reagira na klik.
+        $('button').css({
+          'width': '50px',
+          'height': '50px'
+        });
+      });
+    }
+  </script>
+</body>
+</html>
