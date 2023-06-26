@@ -1,0 +1,101 @@
+eur = "EUR";
+c = kapital(7.2, eur);
+t(17, 3/5/2021);
+polje p = [1->3.5, 3->7, 10->5];
+tecaj f(DANI, t, p);
+//sljedeca linija racuna kupovnu moc kapitala c u vremenu t prema tecaju f
+kupovna_moc b(c, f, t);
+//5 danakasnije
+t += 5 DANA;
+//racunamo kupovnu moc jos jednom
+kupovna_moc test(c, f, t);
+int x = b.usporedi(test);
+if(x>0){
+    double gubitak = b.vrijednost / test.vrijednost;
+    ispisi("Kapital ce izgubiti na vrijednosti s " + gubitak + " posto pocetne vrijednosti.\n");
+    double iznos = b.vrijednost - b.vrijednost * gubitak;
+    ispisi("Izgubit ces " + gubitak + b.valuta + ".");
+}
+if(x<0){
+    double gubitak = b.vrijednost / test.vrijednost;
+    ispisi("Kapital ce dobiti na vrijednosti s " + gubitak + " posto pocetne vrijednosti.\n");
+}
+if(x==0){
+    ispisi("Kapital ce zadrzati jednaku vrijednost.\n");
+}
+
+//---------------------------------------
+tecaj.txt sadrzaj:
+-----
+12, 15/3/2022
+MJESECI
+1->3.3
+4->3.4
+...
+11->5.1
+-----
+//PROGRAM 2
+kapital placa = 2000EUR;
+tecaj f = ocitaj("tecaj.txt");
+//pretpostavimo da ce ove godine biti ista inflacija kao prosle godine
+f += 12;
+//prihvaca depricated konstruktor
+vrijeme t(1/2023);
+int br_zaposlenika = 374;
+double vrijednost_pocetna = 0;
+double vrijednost_zavrsna = 0;
+for(br_zaposlenika){
+    int mjeseci = 0;
+    for(12){
+        //ako je t izvan dosega tecaja u f, koristi najblizi(prvi ili zadnji)(ostali svi interpolirani)
+        kupovna_moc pocetak_godine(placa, f, t);
+        vrijeme t2 = t + mjeseci;
+        kupovna_moc aktivna(placa, f, t);
+        vrijednost_pocetna += pocetak_godine.vrijednost;
+        vrijednost_zavrsna += aktivna.vrijednost;
+        mjeseci += 1;
+    }
+}
+double razlika = vrijednost_zavrsna / vrijednost_pocetna
+ispisi("Ukoliko se placa ne prilagodi inflaciji, poslodavac ce isplatiti samo " + razlika + "% zaradene place svojim zaposlenicima.\n");
+double ukupno = placa.vrijednost - razlika * placa.vrijednost;
+ispis("Sto odgovara " + ukupno + pocetak_godine.valuta + ".");
+//---------------------------------------
+
+//sljedeci program treba imati elemente koji nedostaju tj
+//definicija i poziv funkcije, pretvaranje iz valute u valutu, appendanje tecajeva
+
+//Filip pokusava srediti svoje osobne financije te zeli odluciti hoce li cuvati svoju ustedevinu u eurima(EUR) ili dolarima(USD)
+//pomocu projeciranih tecajeva za sljedece 2 godine koje mu je njegov prijatelj sa financija poslao
+//PROGRAM 3
+//fja koja prebacuje kapital u drugu valutu prema danim tecajevima
+
+function prebaci(kapital orig, tecaj prvi, tecaj drugi, valuta nova_valuta, vrijeme t){
+    double prvi_tecaj_vrijednost = prvi.dohvati(t);
+    double drugi_tecaj_vrijednost = drugi.dohvati(t);
+    double nova_vrijednost = (orig.vrijednost*prvi_tecaj_vrijednost)/drugi_tecaj_vrijednost;
+    kapital novi(nova_vrijednost, nova_valuta);
+    return novi;
+}
+
+
+kapital financije = 1EUR;
+//u .txt pise GODINA
+tecaj f_eur = ocitaj("tecaj_EUR.txt");
+tecaj f_usd = ocitaj("tecaj_USD.txt");
+//ipak je prijatelj otkrio gresku u racunanju i poslao je ispravljene podatke za dio druge tablice
+tecaj f_usd2 = ocitaj("tecaj_USD2.txt");
+//f_usd2 ostaje nepromjenjen, nadopunjuje se podacima iz f_usd (moraju imat podatak o vremenskoj jedinici da ovo bude moguce)
+f_usd2.append(f_usd);
+//zelimo spremiti ispravljeni potpuni tecaj za kasniju upotrebu
+spremi("tecaj_USD_final.txt", f_usd2);
+vrijeme t(2023);
+kapital nove_financije = prebaci(financije, f_eur, f_usd2, USD, t);
+
+kupovna_moc prva_moc_kraj(financije, f_eur, t+2);
+kupovna_moc druga_moc_kraj(financije, f_usd2, t+2);
+
+double razlika = druga_moc_kraj.vrijednost / prva_moc_kraj.vrijednost;
+
+ispis("Kad bi Filip stedio u dolarima imao bi " + razlika + "% od onog sto bi imao da je stedio u eurima.");
+//---------------------------------------

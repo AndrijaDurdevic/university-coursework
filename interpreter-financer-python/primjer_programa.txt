@@ -1,0 +1,65 @@
+kapital c = 5EUR;
+vrijeme t(17, 3/5/2021);
+polje p = {1->3.5, 3->7, 10->5};
+tecaj f(DANI, t, p);
+//sljedeca linija racuna kupovnu moc kapitala c u vremenu t prema tecaju f
+kupovna_moc b(c, f, t);
+//5 dana(zbog inic na DANI) kasnije
+t += 5DANA;
+//racunamo kupovnu moc jos jednom
+kupovna_moc test(c, f, t);
+
+//b.usporedi(test); 1 AKO b>test, 0 AKO b==test, -1 AKO b<test (usporedujemo vrijednost_u_zlatu)
+int x = b.usporedi(test);
+if(x>0){
+    double gubitak = b.vrijednost / test.vrijednost;
+    ispisi("Kapital ce izgubiti na vrijednosti s " + gubitak + " posto pocetne vrijednosti.\n");
+    double iznos = b.vrijednost - b.vrijednost * gubitak;
+    ispisi("Izgubit ces " + gubitak + b.valuta + ".");
+}
+if(x<0){
+    double gubitak = b.vrijednost / test.vrijednost;
+    ispisi("Kapital ce dobiti na vrijednosti s " + gubitak + " posto pocetne vrijednosti.\n");
+}
+if(x==0){
+    ispisi("Kapital ce zadrzati jednaku vrijednost.\n");
+}
+
+//---------------------------------------
+tecaj.txt sadrzaj:
+-----
+12, 15/3/2022
+MJESECI
+1->3.3
+4->3.4
+...
+11->5.1
+-----
+//PROGRAM 2
+kapital placa = 2000EUR;
+tecaj f = ocitaj("tecaj.txt", MJESECI);
+//sljedeca linija bi mogla bit zgodna za implementirati
+//vrijeme t = ocitaj("tecaj.txt");
+//pretpostavimo da ce ove godine biti ista inflacija kao prosle godine
+f += 12;
+//prihvaca depricated konstruktor
+vrijeme t(1/2023);
+int br_zaposlenika = 374;
+double vrijednost_pocetna = 0;
+double vrijednost_zavrsna = 0;
+for(br_zaposlenika){
+    int mjeseci = 0;
+    for(12){
+        //ako je t izvan dosega tecaja u f, koristi najblizi(prvi ili zadnji)(ostali svi interpolirani)
+        kupovna_moc pocetak_godine(placa, f, t);
+        vrijeme t2 = t + mjeseci;
+        kupovna_moc aktivna(placa, f, t);
+        vrijednost_pocetna += pocetak_godine.vrijednost;
+        vrijednost_zavrsna += aktivna.vrijednost;
+        mjeseci += 1;
+    }
+}
+double razlika = vrijednost_zavrsna / vrijednost_pocetna
+ispisi("Ukoliko se placa ne prilagodi inflaciji, poslodavac ce isplatiti samo " + razlika + "% zaradene place svojim zaposlenicima.\n");
+double ukupno = placa.vrijednost - razlika * placa.vrijednost;
+ispis("Sto odgovara " + ukupno + pocetak_godine.valuta + ".");
