@@ -29,6 +29,8 @@ int optimalno_poravnanje(string prviPodstring, string drugiPodstring, string& pr
     //inicijalizacija
     for(int i=0; i <= drugaDuljina ;i++){
         tablica[0][i] = i * cijenaNedostajeceg;
+    }
+    for(int i=0; i <= prvaDuljina ;i++){
         tablica[i][0] = i * cijenaNedostajeceg;
     }
     //ispunjujemo ostatak tablice po rekurziji
