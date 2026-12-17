@@ -169,7 +169,7 @@ int pronadi_koordinatu(int redak, string prviPodstring, string drugiPodstring){
         zadnjiRedDolje[i] = cijenaNedostajeceg*(drugiPodstring.length() - i);
     }
     for(int i = prviPodstring.length() - 1; i >= redak ;i--){
-        noviRed[drugiPodstring.length()] = cijenaNedostajeceg*(drugiPodstring.length() - i);
+        noviRed[drugiPodstring.length()] = cijenaNedostajeceg*(prviPodstring.length() - i);
         for(int j = drugiPodstring.length() - 1; j >= 0 ;j--){
             if(prviPodstring[i] == drugiPodstring[j]){
                 if((zadnjiRedDolje[j+1]) <= (zadnjiRedDolje[j] + cijenaNedostajeceg)

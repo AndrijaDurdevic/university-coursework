@@ -28,11 +28,3 @@ The tables are variable-length arrays (`int tablica[m+1][n+1]`), a GCC/Clang ext
 builds with g++ or clang++ but not with MSVC.
 
 Identifiers and comments are in Croatian (*poravnanje* = alignment, *praznina* = gap).
-
-## Known issues
-
-- In `pronadi_koordinatu()` the last column of each backward row is set to
-  `cijenaNedostajeceg*(drugiPodstring.length() - i)`; it should use the length of the *first* string.
-  With strings of different lengths the split point can be wrong, and the divide-and-conquer version
-  then returns a valid but non-optimal alignment (about 4% of random DNA string pairs of length up to
-  11 in a test against the full table). `optimalno_poravnanje()` is not affected.
