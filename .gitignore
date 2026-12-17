@@ -1,0 +1,14 @@
+# build output
+poravnavanje
+vjesaloServer
+vjesaloKlijent
+*.o
+*.exe
+
+# editors / tools
+.vscode/
+.vs/
+__pycache__/
+
+# course framework needed by interpreter-financer-python (not part of this repo)
+vepar.py
